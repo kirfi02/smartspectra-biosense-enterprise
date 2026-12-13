@@ -85,14 +85,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => handleSelectTab('dashboard')}
-            className="flex items-center space-x-2.5 text-left shrink-0 focus:outline-none"
+            className="group flex items-center space-x-2.5 text-left shrink-0 focus:outline-none cursor-pointer"
           >
-            <div className="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center">
-              <HeartPulse className="w-4 h-4 md:w-5 md:h-5 text-cyan-400" />
+            <div className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-gradient-to-br from-cyan-500/25 to-cyan-500/10 border border-cyan-400/40 shadow-[0_0_16px_rgba(34,211,238,0.28)] flex items-center justify-center transition-all duration-300 group-hover:shadow-[0_0_24px_rgba(34,211,238,0.55)] group-hover:border-cyan-400/75 group-hover:scale-105">
+              <HeartPulse className="w-4 h-4 md:w-5 md:h-5 text-cyan-300 transition-transform duration-300 group-hover:scale-110" />
             </div>
-            <span className="font-bold text-base md:text-lg tracking-tight text-white">
-              SmartSpectra
-            </span>
+            <div className="flex flex-col">
+              <div className="flex items-center space-x-1.5">
+                <span className="font-bold text-base md:text-lg tracking-tight text-white group-hover:text-cyan-200 transition-colors duration-250">
+                  SmartSpectra
+                </span>
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] animate-pulse" />
+              </div>
+            </div>
           </button>
 
           {/* Desktop Navigation Links */}
@@ -103,10 +108,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   key={tab.id}
                   onClick={() => handleSelectTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-250 whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-slate-800 text-white border border-slate-700'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800/50 border border-transparent'
+                      ? 'bg-gradient-to-r from-cyan-500/20 to-cyan-500/10 text-cyan-200 border border-cyan-400/45 shadow-[0_0_16px_rgba(34,211,238,0.24),inset_0_1px_0_rgba(165,243,252,0.2)] font-semibold'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60 hover:border-cyan-500/30 hover:shadow-[0_0_12px_rgba(34,211,238,0.12)] border border-transparent'
                   }`}
                 >
                   {tab.label}
@@ -119,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center space-x-2 shrink-0">
             <button
               onClick={openTour}
-              className="hidden sm:flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-colors"
+              className="hidden sm:flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-900/80 hover:bg-slate-800/90 border border-cyan-500/20 hover:border-cyan-400/50 hover:shadow-[0_0_16px_rgba(34,211,238,0.22)] text-slate-200 transition-all duration-250 cursor-pointer"
               title="Platform Guide"
             >
               <HelpCircle className="w-3.5 h-3.5 text-cyan-400" />
@@ -128,15 +133,15 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={toggleCamera}
-              className={`min-h-[40px] flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors border ${
+              className={`min-h-[40px] flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-300 border cursor-pointer ${
                 isCameraActive
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25'
-                  : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 border-cyan-400'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/50 shadow-[0_0_18px_rgba(16,185,129,0.25)] hover:shadow-[0_0_28px_rgba(16,185,129,0.45)] hover:bg-emerald-500/25'
+                  : 'bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-300 hover:to-cyan-400 text-slate-950 border-cyan-300/80 shadow-[0_0_22px_rgba(34,211,238,0.48)] hover:shadow-[0_0_32px_rgba(34,211,238,0.75)] transform hover:-translate-y-0.5'
               }`}
             >
               {isCameraActive ? (
                 <>
-                  <Camera className="w-3.5 h-3.5 text-emerald-400" />
+                  <Camera className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
                   <span className="font-mono">
                     {metrics.heartRate >= 35
                       ? `${metrics.heartRate} BPM`
@@ -151,7 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </button>
 
-            <div className="flex items-center space-x-1.5 bg-slate-900 border border-slate-800 px-2.5 py-2 rounded-xl text-xs min-h-[40px]">
+            <div className="flex items-center space-x-1.5 bg-slate-900/80 border border-cyan-500/20 hover:border-cyan-400/40 hover:shadow-[0_0_16px_rgba(34,211,238,0.18)] px-2.5 py-2 rounded-xl text-xs min-h-[40px] transition-all duration-250">
               <UserIcon className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
               <span className="hidden sm:inline font-medium text-slate-200 truncate max-w-[108px]">
                 {currentUser.displayName || currentUser.email}
@@ -159,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={onSignOut}
                 title="Sign Out"
-                className="text-slate-400 hover:text-white pl-1"
+                className="text-slate-400 hover:text-rose-300 pl-1 transition-colors duration-200 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
@@ -168,20 +173,23 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Tablet Secondary Row (md only, hidden on mobile & lg+) */}
-        <div className="hidden md:flex lg:hidden border-t border-slate-800/80 px-4 py-1.5 overflow-x-auto scrollbar-none space-x-1">
-          {desktopTabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => handleSelectTab(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${
-                currentTab === tab.id
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="hidden md:flex lg:hidden border-t border-cyan-500/15 px-4 py-2 overflow-x-auto scrollbar-none space-x-1.5">
+          {desktopTabs.map((tab) => {
+            const active = currentTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => handleSelectTab(tab.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  active
+                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/45 shadow-[0_0_12px_rgba(34,211,238,0.2)]'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60 hover:border-cyan-500/20 border border-transparent'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </header>
 
@@ -192,8 +200,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         <button
           onClick={() => handleSelectTab('dashboard')}
-          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-colors ${
-            currentTab === 'dashboard' ? 'text-cyan-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-all duration-200 ${
+            currentTab === 'dashboard'
+              ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.7)] font-semibold'
+              : 'text-slate-400 hover:text-slate-200'
           }`}
         >
           <LayoutGrid className="w-5 h-5" />
@@ -202,8 +212,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         <button
           onClick={() => handleSelectTab('studio')}
-          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-colors ${
-            currentTab === 'studio' ? 'text-cyan-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-all duration-200 ${
+            currentTab === 'studio'
+              ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.7)] font-semibold'
+              : 'text-slate-400 hover:text-slate-200'
           }`}
         >
           <Camera className="w-5 h-5" />
@@ -212,8 +224,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         <button
           onClick={() => handleSelectTab('wellbeing')}
-          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-colors ${
-            currentTab === 'wellbeing' ? 'text-cyan-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-all duration-200 ${
+            currentTab === 'wellbeing'
+              ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.7)] font-semibold'
+              : 'text-slate-400 hover:text-slate-200'
           }`}
         >
           <HeartPulse className="w-5 h-5" />
@@ -222,8 +236,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         <button
           onClick={() => handleSelectTab('game')}
-          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-colors ${
-            currentTab === 'game' ? 'text-cyan-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-all duration-200 ${
+            currentTab === 'game'
+              ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.7)] font-semibold'
+              : 'text-slate-400 hover:text-slate-200'
           }`}
         >
           <Gamepad2 className="w-5 h-5" />
@@ -232,8 +248,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         <button
           onClick={() => setMoreOpen(!moreOpen)}
-          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-colors ${
-            moreOpen || isMoreActive ? 'text-cyan-400' : 'text-slate-400'
+          className={`flex flex-col items-center justify-center space-y-1 text-[11px] font-medium transition-all duration-200 ${
+            moreOpen || isMoreActive
+              ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.7)] font-semibold'
+              : 'text-slate-400 hover:text-slate-200'
           }`}
         >
           <Menu className="w-5 h-5" />
