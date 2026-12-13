@@ -150,17 +150,22 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({ metrics }) => {
         })
       });
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(typeof data?.error === 'string' ? data.error : 'AI Coach request failed.');
+      }
       if (data.insight) {
         setAiInsight(data.insight);
       }
-      if (data.exercises) {
+      if (Array.isArray(data.exercises) && data.exercises.length > 0) {
         setExercises(data.exercises);
       }
     } catch (err) {
       console.error(err);
-      setAiInsight(
-        'Your autonomic nervous system is maintaining a steady rhythm. Continue 4-7-8 breathing to lengthen exhale time and lower heart rate.'
-      );
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to reach Gemini Bio-Coach right now. Please try again shortly.';
+      setAiInsight(message);
     } finally {
       setLoadingAI(false);
     }

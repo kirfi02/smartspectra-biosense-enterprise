@@ -19,7 +19,16 @@ async function startServer() {
   app.use(express.json({ limit: '64kb' }));
 
   const apiKey = process.env.GEMINI_API_KEY;
-  const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+  const ai = apiKey
+    ? new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build'
+          }
+        }
+      })
+    : null;
 
   app.post('/api/gemini-coach', async (req, res) => {
     try {
@@ -31,10 +40,8 @@ async function startServer() {
           : 'Wellness & Stress';
 
       if (!ai) {
-        return res.json({
-          insight:
-            'AI coaching service is currently in offline guidance mode. Keep breathing slow and steady, maintain upright posture, and take a 5-minute recovery break if pulse remains elevated.',
-          exercises: ['4-7-8 Breathing', 'Shoulder Roll', 'Hydration Break']
+        return res.status(503).json({
+          error: 'GEMINI_API_KEY is not configured in Secrets or server environment variables.'
         });
       }
 
@@ -72,17 +79,15 @@ Provide a concise, supportive non-diagnostic wellness coaching insight (2-3 sent
 
       const text = response.text;
       if (!text) {
-        throw new Error('Empty response from Gemini');
+        return res.status(502).json({ error: 'Empty response from AI coaching model.' });
       }
 
       const data = JSON.parse(text);
       res.json(data);
     } catch (err) {
       console.error('Gemini API Error:', err);
-      res.status(500).json({
-        insight:
-          'Your biometric pulse indicates steady focus. Take a slow breath and maintain an upright posture.',
-        exercises: ['Box Breathing', 'Gaze Relaxation', 'Posture Reset']
+      res.status(502).json({
+        error: 'Unable to reach AI coaching service right now. Please try again in a moment.'
       });
     }
   });
