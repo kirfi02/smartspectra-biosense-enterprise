@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "BiometricSession": {
+      "title": "BiometricSession",
+      "description": "Recorded rPPG biometric and raw optical pulse waveform telemetry session for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "heartRate": { "type": "number" },
+        "hrv": { "type": "number" },
+        "stressIndex": { "type": "number" },
+        "respirationRate": { "type": "number" },
+        "focusScore": { "type": "number" },
+        "blinkRate": { "type": "number" },
+        "signalQuality": { "type": "number" },
+        "postureStatus": { "type": "string", "maxLength": 32 },
+        "mode": { "type": "string", "maxLength": 64 },
+        "rppgWaveform": { "type": "array", "description": "Bounded raw CHROM/POS BVP waveform samples" },
+        "sampleRateHz": { "type": "number" },
+        "timestamp": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["userId", "heartRate", "stressIndex", "respirationRate", "focusScore", "mode", "timestamp"]
+    },
+    "GameScore": {
+      "title": "GameScore",
+      "description": "BioPulse Quest biofeedback session score entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 64 },
+        "score": { "type": "number" },
+        "level": { "type": "number" },
+        "crystals": { "type": "number" },
+        "timestamp": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["userId", "userName", "score", "level", "crystals", "timestamp"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Authenticated user's persistent heart rate zone alerts and monitoring preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 128 },
+        "hrZoneEnabled": { "type": "boolean" },
+        "hrMinBpm": { "type": "number" },
+        "hrMaxBpm": { "type": "number" },
+        "hrAudioEnabled": { "type": "boolean" },
+        "hrVisualEnabled": { "type": "boolean" },
+        "hrPresetName": { "type": "string", "maxLength": 32 },
+        "stressThreshold": { "type": "number" },
+        "retentionDays": { "type": "number" },
+        "webhookUrl": { "type": "string", "maxLength": 256 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "userId",
+        "hrZoneEnabled",
+        "hrMinBpm",
+        "hrMaxBpm",
+        "hrAudioEnabled",
+        "hrVisualEnabled",
+        "hrPresetName",
+        "updatedAt"
+      ]
+    },
+    "GovernanceConfig": {
+      "title": "GovernanceConfig",
+      "description": "Organization-wide default biometric alert and retention governance settings managed by admins.",
+      "type": "object",
+      "properties": {
+        "defaultMinBpm": { "type": "number" },
+        "defaultMaxBpm": { "type": "number" },
+        "defaultStressThreshold": { "type": "number" },
+        "defaultRetentionDays": { "type": "number" },
+        "clinicalNotice": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "defaultMinBpm",
+        "defaultMaxBpm",
+        "defaultStressThreshold",
+        "defaultRetentionDays",
+        "clinicalNotice",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/biometricSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/BiometricSession" },
+      "description": "Private user-scoped rPPG biometric and raw waveform telemetry sessions."
+    },
+    "/gameScores/{scoreId}": {
+      "schema": { "$ref": "#/entities/GameScore" },
+      "description": "Public BioPulse Quest leaderboard scores with owner-only creation."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Private user-scoped preferences and alert zone thresholds persisted across sessions."
+    },
+    "/appConfig/{docId}": {
+      "schema": { "$ref": "#/entities/GovernanceConfig" },
+      "description": "Global governance defaults readable by signed-in users and writable strictly by verified admins."
+    }
+  }
+}

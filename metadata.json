@@ -1,0 +1,6 @@
+{
+  "name": "SmartSpectra BioSense Enterprise",
+  "description": "Enterprise-grade rPPG human-sensing platform with real-time optical pulse extraction, clinical telemetry reporting, and biofeedback wellbeing suites.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,177 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ukashamusakirfi@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBiometricSession(data) {
+      return data.keys().hasAll(['userId', 'heartRate', 'stressIndex', 'respirationRate', 'focusScore', 'mode', 'timestamp'])
+        && data.keys().hasOnly([
+          'userId', 'heartRate', 'hrv', 'stressIndex', 'respirationRate',
+          'focusScore', 'blinkRate', 'signalQuality', 'postureStatus',
+          'mode', 'rppgWaveform', 'sampleRateHz', 'timestamp'
+        ])
+        && data.userId is string
+        && data.userId.size() <= 128
+        && data.userId == request.auth.uid
+        && data.heartRate is number && data.heartRate >= 30 && data.heartRate <= 240
+        && data.stressIndex is number && data.stressIndex >= 0 && data.stressIndex <= 100
+        && data.respirationRate is number && data.respirationRate >= 4 && data.respirationRate <= 60
+        && data.focusScore is number && data.focusScore >= 0 && data.focusScore <= 100
+        && data.mode is string && data.mode.size() >= 1 && data.mode.size() <= 64
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 64
+        && (!('hrv' in data) || (data.hrv is number && data.hrv >= 0 && data.hrv <= 300))
+        && (!('blinkRate' in data) || (data.blinkRate is number && data.blinkRate >= 0 && data.blinkRate <= 100))
+        && (!('signalQuality' in data) || (data.signalQuality is number && data.signalQuality >= 0 && data.signalQuality <= 100))
+        && (!('sampleRateHz' in data) || (data.sampleRateHz is number && data.sampleRateHz >= 1 && data.sampleRateHz <= 120))
+        && (!('postureStatus' in data) || (data.postureStatus is string && data.postureStatus.size() <= 32))
+        && (!('rppgWaveform' in data) || (
+          data.rppgWaveform is list
+          && data.rppgWaveform.size() <= 120
+          && (data.rppgWaveform.size() == 0 || data.rppgWaveform[0] is number)
+        ));
+    }
+
+    function isValidGameScore(data) {
+      return data.keys().hasAll(['userId', 'userName', 'score', 'level', 'crystals', 'timestamp'])
+        && data.keys().hasOnly(['userId', 'userName', 'score', 'level', 'crystals', 'timestamp'])
+        && data.userId is string
+        && data.userId.size() <= 128
+        && data.userId == request.auth.uid
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 64
+        && data.score is number && data.score >= 0 && data.score <= 1000000
+        && data.level is number && data.level >= 1 && data.level <= 100
+        && data.crystals is number && data.crystals >= 0 && data.crystals <= 10000
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 64;
+    }
+
+    function isValidUserSettings(data) {
+      return data.keys().hasAll([
+          'userId', 'hrZoneEnabled', 'hrMinBpm', 'hrMaxBpm',
+          'hrAudioEnabled', 'hrVisualEnabled', 'hrPresetName', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'email', 'displayName',
+          'hrZoneEnabled', 'hrMinBpm', 'hrMaxBpm',
+          'hrAudioEnabled', 'hrVisualEnabled', 'hrPresetName',
+          'stressThreshold', 'retentionDays', 'webhookUrl', 'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId.size() <= 128
+        && data.userId == request.auth.uid
+        && data.hrZoneEnabled is bool
+        && data.hrMinBpm is number && data.hrMinBpm >= 40 && data.hrMinBpm <= 180
+        && data.hrMaxBpm is number && data.hrMaxBpm >= 50 && data.hrMaxBpm <= 200
+        && data.hrMaxBpm > data.hrMinBpm
+        && data.hrAudioEnabled is bool
+        && data.hrVisualEnabled is bool
+        && data.hrPresetName is string && data.hrPresetName.size() >= 1 && data.hrPresetName.size() <= 32
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64
+        && (!('email' in data) || (data.email is string && data.email.size() <= 128))
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 128))
+        && (!('stressThreshold' in data) || (data.stressThreshold is number && data.stressThreshold >= 40 && data.stressThreshold <= 99))
+        && (!('retentionDays' in data) || (data.retentionDays is number && data.retentionDays >= 7 && data.retentionDays <= 3650))
+        && (!('webhookUrl' in data) || (data.webhookUrl is string && data.webhookUrl.size() <= 256));
+    }
+
+    function isValidGovernanceConfig(data) {
+      return data.keys().hasAll([
+          'defaultMinBpm', 'defaultMaxBpm', 'defaultStressThreshold',
+          'defaultRetentionDays', 'clinicalNotice', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'defaultMinBpm', 'defaultMaxBpm', 'defaultStressThreshold',
+          'defaultRetentionDays', 'clinicalNotice', 'updatedBy', 'updatedAt'
+        ])
+        && data.defaultMinBpm is number && data.defaultMinBpm >= 40 && data.defaultMinBpm <= 180
+        && data.defaultMaxBpm is number && data.defaultMaxBpm >= 50 && data.defaultMaxBpm <= 200
+        && data.defaultMaxBpm > data.defaultMinBpm
+        && data.defaultStressThreshold is number && data.defaultStressThreshold >= 40 && data.defaultStressThreshold <= 99
+        && data.defaultRetentionDays is number && data.defaultRetentionDays >= 7 && data.defaultRetentionDays <= 3650
+        && data.clinicalNotice is string && data.clinicalNotice.size() >= 1 && data.clinicalNotice.size() <= 300
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64;
+    }
+
+    // Biometric Sessions: Strictly owner-scoped read/list & validated create
+    match /biometricSessions/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(sessionId) && isValidBiometricSession(incoming());
+      allow update, delete: if false;
+    }
+
+    // User Settings: Strictly owner-only private preferences across devices/sign-ins
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && userId == request.auth.uid;
+      allow list: if false;
+      allow create: if isVerifiedUser() && isValidId(userId) && userId == request.auth.uid && isValidUserSettings(incoming());
+      allow update: if isVerifiedUser() && isValidId(userId) && userId == request.auth.uid
+        && isValidUserSettings(incoming())
+        && incoming().userId == existing().userId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'hrZoneEnabled', 'hrMinBpm', 'hrMaxBpm',
+          'hrAudioEnabled', 'hrVisualEnabled', 'hrPresetName',
+          'stressThreshold', 'retentionDays', 'webhookUrl', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Global Governance Defaults: Signed-in read, Verified Admin write only
+    match /appConfig/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list: if false;
+      allow create, update: if isAdmin() && docId == 'governance' && isValidGovernanceConfig(incoming());
+      allow delete: if false;
+    }
+
+    // Admin registry lookup (self-read only)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && adminId == request.auth.uid;
+      allow list, write: if false;
+    }
+
+    // Game Scores: Signed-in leaderboard read, owner-scoped validated create
+    match /gameScores/{scoreId} {
+      allow get: if isSignedIn() && isValidId(scoreId);
+      allow list: if isSignedIn();
+      allow create: if isVerifiedUser() && isValidId(scoreId) && isValidGameScore(incoming());
+      allow update, delete: if false;
+    }
+
+    // Startup connection validation document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}
